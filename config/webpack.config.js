@@ -103,11 +103,16 @@ module.exports = function(webpackEnv) {
       },
     ].filter(Boolean);
     if (preProcessor) {
+      const options = {
+        sourceMap: isEnvProduction ? shouldUseSourceMap : isEnvDevelopment,
+      };
+      // Prefer dart-sass (`sass`) over deprecated `node-sass`.
+      if (preProcessor === 'sass-loader') {
+        options.implementation = require('sass');
+      }
       loaders.push({
         loader: require.resolve(preProcessor),
-        options: {
-          sourceMap: isEnvProduction ? shouldUseSourceMap : isEnvDevelopment,
-        },
+        options,
       });
     }
     return loaders;
